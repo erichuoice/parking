@@ -1,0 +1,175 @@
+<!--pages/login/login.wxml-->
+<view class="login-container">
+  <!-- 背景装饰 -->
+  <view class="bg-decoration">
+    <view class="bg-circle bg-circle-1"></view>
+    <view class="bg-circle bg-circle-2"></view>
+    <view class="bg-circle bg-circle-3"></view>
+  </view>
+
+  <!-- 主要内容 -->
+  <view class="login-content">
+    <!-- Logo和标题 -->
+    <view class="header">
+      <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
+      <view class="title">恒兆公馆</view>
+      <view class="subtitle">车位开盘小程序</view>
+    </view>
+
+    <!-- 登录表单 -->
+    <view class="login-form">
+      <!-- 用户信息展示（已授权时） -->
+      <view class="user-info" wx:if="{{hasUserInfo}}">
+        <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+        <view class="nickname">{{userInfo.nickName}}</view>
+        <view class="welcome-text">欢迎回来！</view>
+      </view>
+
+      <!-- 登录按钮 -->
+      <view class="login-buttons" wx:if="{{!hasUserInfo}}">
+        <button 
+          class="login-btn primary-btn"
+          bindtap="onWxLogin"
+          loading="{{loading}}"
+          disabled="{{loading || !agreementChecked}}"
+        >
+          <image class="btn-icon" src="/images/wechat-icon.png" mode="aspectFit"></image>
+          <text>微信授权登录</text>
+        </button>
+
+        <!-- 手机号登录（备用） -->
+        <!-- <button 
+          class="login-btn secondary-btn"
+          open-type="getPhoneNumber"
+          bindgetphonenumber="onGetPhoneNumber"
+        >
+          <image class="btn-icon" src="/images/phone-icon.png" mode="aspectFit"></image>
+          <text>手机号快捷登录</text>
+        </button> -->
+      </view>
+
+      <!-- 协议同意 -->
+      <view class="agreement-section">
+        <checkbox-group bindchange="onAgreementChange">
+          <label class="agreement-item">
+            <checkbox value="agree" checked="{{agreementChecked}}"/>
+            <text class="agreement-text">
+              我已阅读并同意
+              <text class="link" bindtap="onShowAgreement" data-type="user">《用户协议》</text>
+              和
+              <text class="link" bindtap="onShowAgreement" data-type="privacy">《隐私政策》</text>
+            </text>
+          </label>
+        </checkbox-group>
+      </view>
+    </view>
+
+    <!-- 功能介绍 -->
+    <view class="features">
+      <view class="feature-title">小程序功能</view>
+      <view class="feature-list">
+        <view class="feature-item">
+          <image class="feature-icon" src="/images/icon-parking.png" mode="aspectFit"></image>
+          <view class="feature-text">
+            <view class="feature-name">车位选购</view>
+            <view class="feature-desc">实时查看车位状态</view>
+          </view>
+        </view>
+        <view class="feature-item">
+          <image class="feature-icon" src="/images/icon-favorite.png" mode="aspectFit"></image>
+          <view class="feature-text">
+            <view class="feature-name">收藏管理</view>
+            <view class="feature-desc">收藏心仪车位</view>
+          </view>
+        </view>
+        <view class="feature-item">
+          <image class="feature-icon" src="/images/icon-purchase.png" mode="aspectFit"></image>
+          <view class="feature-text">
+            <view class="feature-name">在线认购</view>
+            <view class="feature-desc">便捷认购流程</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部信息 -->
+    <view class="footer">
+      <view class="contact-info">
+        <text>客服热线：</text>
+        <text class="phone-number" bindtap="onContactService">400-123-4567</text>
+      </view>
+      <view class="copyright">
+        <text>© 2024 恒兆公馆 版权所有</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 协议弹窗 -->
+  <view class="agreement-modal" wx:if="{{showAgreement}}">
+    <view class="modal-mask" bindtap="onCloseAgreement"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <view class="modal-title">
+          {{agreementType === 'user' ? '用户协议' : '隐私政策'}}
+        </view>
+        <view class="modal-close" bindtap="onCloseAgreement">
+          <image src="/images/icon-close.png" mode="aspectFit"></image>
+        </view>
+      </view>
+      <scroll-view class="modal-body" scroll-y>
+        <!-- 用户协议内容 -->
+        <view wx:if="{{agreementType === 'user'}}">
+          <view class="agreement-content">
+            <text class="section-title">1. 服务条款</text>
+            <text class="section-content">
+              欢迎使用恒兆公馆车位开盘小程序。在使用本服务前，请您仔细阅读并充分理解本协议各条款。
+            </text>
+            
+            <text class="section-title">2. 用户权利与义务</text>
+            <text class="section-content">
+              用户有权使用本小程序提供的车位查看、收藏、认购等功能。用户应确保提供的信息真实、准确、完整。
+            </text>
+            
+            <text class="section-title">3. 服务内容</text>
+            <text class="section-content">
+              本小程序提供车位信息展示、在线收藏、认购申请等服务。具体服务内容以实际提供为准。
+            </text>
+            
+            <text class="section-title">4. 免责声明</text>
+            <text class="section-content">
+              本小程序仅提供信息展示和认购申请服务，最终成交以线下签约为准。
+            </text>
+          </view>
+        </view>
+        
+        <!-- 隐私政策内容 -->
+        <view wx:else>
+          <view class="agreement-content">
+            <text class="section-title">1. 信息收集</text>
+            <text class="section-content">
+              我们会收集您的微信基本信息（昵称、头像）用于身份识别和服务提供。
+            </text>
+            
+            <text class="section-title">2. 信息使用</text>
+            <text class="section-content">
+              收集的信息仅用于提供车位开盘相关服务，不会用于其他商业目的。
+            </text>
+            
+            <text class="section-title">3. 信息保护</text>
+            <text class="section-content">
+              我们采用行业标准的安全措施保护您的个人信息，不会向第三方泄露。
+            </text>
+            
+            <text class="section-title">4. 权利行使</text>
+            <text class="section-content">
+              您有权查询、更正、删除您的个人信息。如需行使相关权利，请联系客服。
+            </text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-footer">
+        <button class="confirm-btn" bindtap="onCloseAgreement">我知道了</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,772 @@
+/* pages/parking/parking.wxss */
+.parking-container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #fff;
+}
+
+.loading-spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid #f3f3f3;
+  border-top: 4rpx solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+.loading-spinner.small {
+  width: 24rpx;
+  height: 24rpx;
+  border-width: 2rpx;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 搜索和筛选栏 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  background-color: #fff;
+  border-bottom: 1rpx solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.search-input-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background-color: #f8f9fa;
+  border-radius: 25rpx;
+  padding: 0 20rpx;
+  margin-right: 20rpx;
+}
+
+.search-icon {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 12rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 70rpx;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.clear-search {
+  width: 32rpx;
+  height: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clear-search image {
+  width: 20rpx;
+  height: 20rpx;
+}
+
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 20rpx;
+  font-size: 26rpx;
+  color: #333;
+}
+
+.filter-icon {
+  width: 24rpx;
+  height: 24rpx;
+  margin-right: 8rpx;
+}
+
+.view-mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60rpx;
+  height: 60rpx;
+  background-color: #f8f9fa;
+  border-radius: 50%;
+}
+
+.view-icon {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+/* 筛选面板 */
+.filter-panel {
+  background-color: #fff;
+  border-bottom: 1rpx solid #eee;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.filter-panel.show {
+  max-height: 800rpx;
+}
+
+.filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.filter-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 30rpx;
+}
+
+.reset-btn,
+.close-btn {
+  font-size: 28rpx;
+  color: var(--primary-color);
+}
+
+.filter-content {
+  padding: 30rpx;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.filter-label {
+  width: 120rpx;
+  font-size: 28rpx;
+  color: #333;
+  margin-right: 20rpx;
+}
+
+.filter-picker {
+  flex: 1;
+  padding: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 8rpx;
+}
+
+.picker-text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+/* 结果统计 */
+.result-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 30rpx;
+  background-color: #fff;
+  border-bottom: 1rpx solid #eee;
+}
+
+.stats-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.stats-number {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.ws-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+}
+
+.status-dot.connected {
+  background-color: #4CAF50;
+  box-shadow: 0 0 10rpx rgba(76, 175, 80, 0.5);
+}
+
+.status-dot.disconnected {
+  background-color: #f44336;
+}
+
+.status-text {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 车位列表容器 */
+.parking-list-container {
+  padding: 20rpx 30rpx;
+  padding-bottom: 40rpx;
+}
+
+/* 网格视图 */
+.parking-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.parking-grid-item {
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.parking-grid-item:active {
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+}
+
+.parking-grid-item.sold {
+  opacity: 0.6;
+}
+
+.parking-grid-item.reserved {
+  border: 2rpx solid #FF9800;
+}
+
+.parking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.parking-number {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.favorite-btn {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.favorite-icon {
+  width: 28rpx;
+  height: 28rpx;
+  transition: all 0.3s ease;
+}
+
+.favorite-icon.favorited {
+  transform: scale(1.2);
+}
+
+.parking-status {
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 16rpx;
+}
+
+.parking-status.available {
+  background-color: #4CAF50;
+}
+
+.parking-status.sold {
+  background-color: #f44336;
+}
+
+.parking-status.reserved {
+  background-color: #FF9800;
+}
+
+.parking-info {
+  margin-bottom: 16rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.info-label {
+  font-size: 24rpx;
+  color: #666;
+  margin-right: 8rpx;
+}
+
+.info-value {
+  font-size: 24rpx;
+  color: #333;
+}
+
+.parking-price {
+  text-align: center;
+}
+
+.price-value {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+/* 列表视图 */
+.parking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.parking-list-item {
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.parking-list-item:active {
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+}
+
+.parking-list-item.sold {
+  opacity: 0.6;
+}
+
+.parking-list-item.reserved {
+  border-left: 6rpx solid #FF9800;
+}
+
+.item-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.parking-list-item .parking-number {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+  margin-right: 30rpx;
+  min-width: 120rpx;
+}
+
+.parking-details {
+  flex: 1;
+}
+
+.detail-text {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.parking-list-item .parking-status {
+  display: inline-block;
+  margin-bottom: 0;
+}
+
+.item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12rpx;
+}
+
+.parking-list-item .parking-price {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.reset-filter-btn {
+  background-color: var(--primary-color);
+  color: #fff;
+  border: none;
+  border-radius: 25rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+}
+
+/* 加载更多 */
+.load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  gap: 12rpx;
+}
+
+.no-more {
+  text-align: center;
+  padding: 40rpx;
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 车位详情弹窗 */
+.parking-detail-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.parking-detail-modal.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-height: 80%;
+  background-color: #fff;
+  border-radius: 20rpx 20rpx 0 0;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+
+.parking-detail-modal.show .modal-content {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.close-btn {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn image {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.modal-body {
+  padding: 30rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30rpx;
+}
+
+.parking-number-large {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #333;
+}
+
+.parking-status-large {
+  padding: 12rpx 24rpx;
+  border-radius: 25rpx;
+  font-size: 26rpx;
+  color: #fff;
+  font-weight: 600;
+}
+
+.detail-info {
+  margin-bottom: 30rpx;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-item .info-label {
+  font-size: 28rpx;
+  color: #666;
+  margin-right: 20rpx;
+}
+
+.info-item .info-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  text-align: right;
+  flex: 1;
+}
+
+.info-item .info-value.price {
+  color: var(--primary-color);
+  font-weight: 600;
+  font-size: 32rpx;
+}
+
+.parking-images {
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.images-scroll {
+  width: 100%;
+}
+
+.images-list {
+  display: flex;
+  gap: 20rpx;
+  padding-bottom: 10rpx;
+}
+
+.parking-image {
+  width: 200rpx;
+  height: 150rpx;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 20rpx;
+  padding: 30rpx;
+  border-top: 1rpx solid #eee;
+  background-color: #fff;
+}
+
+.favorite-btn-large,
+.purchase-btn-large {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  border: none;
+  gap: 12rpx;
+}
+
+.favorite-btn-large {
+  background-color: #f8f9fa;
+  color: #333;
+  border: 2rpx solid #ddd;
+}
+
+.favorite-btn-large.favorited {
+  background-color: #fff5f5;
+  color: #f44336;
+  border-color: #f44336;
+}
+
+.purchase-btn-large {
+  background-color: var(--primary-color);
+  color: #fff;
+}
+
+.purchase-btn-large.disabled {
+  background-color: #ccc;
+  color: #999;
+}
+
+.btn-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+/* 刷新提示 */
+.refresh-tip {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 20rpx 30rpx;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  z-index: 1000;
+}
+
+.refresh-spinner {
+  width: 24rpx;
+  height: 24rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+  border-top: 2rpx solid #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 12rpx;
+}
+
+/* 动画 */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 响应式适配 */
+@media screen and (max-width: 375px) {
+  .parking-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .search-bar {
+    padding: 15rpx 20rpx;
+  }
+  
+  .parking-list-container {
+    padding: 15rpx 20rpx;
+  }
+}
+
+/* 安全区域适配 */
+.parking-container {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .parking-container {
+    background-color: #121212;
+  }
+  
+  .search-bar,
+  .filter-panel,
+  .result-stats {
+    background-color: #1e1e1e;
+    border-color: #333;
+  }
+  
+  .parking-grid-item,
+  .parking-list-item,
+  .modal-content {
+    background-color: #1e1e1e;
+  }
+  
+  .parking-number,
+  .modal-title,
+  .parking-number-large,
+  .info-value {
+    color: #fff;
+  }
+  
+  .search-input-wrapper,
+  .filter-btn,
+  .view-mode-btn,
+  .filter-picker {
+    background-color: #2a2a2a;
+  }
+  
+  .search-input {
+    color: #fff;
+  }
+}

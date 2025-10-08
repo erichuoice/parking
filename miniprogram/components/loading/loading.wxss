@@ -1,0 +1,205 @@
+/* components/loading/loading.wxss */
+
+.loading-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.loading-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 16rpx;
+  padding: 40rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10rpx);
+}
+
+/* 大小变体 */
+.loading-small {
+  padding: 24rpx;
+}
+
+.loading-small .loading-spinner {
+  width: 32rpx;
+  height: 32rpx;
+  border-width: 3rpx;
+}
+
+.loading-small .loading-text {
+  font-size: 24rpx;
+  margin-top: 16rpx;
+}
+
+.loading-medium {
+  padding: 40rpx;
+}
+
+.loading-medium .loading-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border-width: 4rpx;
+}
+
+.loading-medium .loading-text {
+  font-size: 28rpx;
+  margin-top: 20rpx;
+}
+
+.loading-large {
+  padding: 56rpx;
+}
+
+.loading-large .loading-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border-width: 5rpx;
+}
+
+.loading-large .loading-text {
+  font-size: 32rpx;
+  margin-top: 24rpx;
+}
+
+/* Spinner 动画 */
+.loading-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border: 4rpx solid #f0f0f0;
+  border-top-color: #1890ff;
+  border-radius: 50%;
+  animation: loading-spin 1s linear infinite;
+}
+
+@keyframes loading-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Dots 动画 */
+.loading-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.loading-dot {
+  width: 12rpx;
+  height: 12rpx;
+  background-color: #1890ff;
+  border-radius: 50%;
+  animation: loading-dots 1.4s ease-in-out infinite both;
+}
+
+.loading-dot:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.loading-dot:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+.loading-dot:nth-child(3) {
+  animation-delay: 0s;
+}
+
+@keyframes loading-dots {
+  0%, 80%, 100% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Pulse 动画 */
+.loading-pulse {
+  width: 48rpx;
+  height: 48rpx;
+  background-color: #1890ff;
+  border-radius: 50%;
+  animation: loading-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes loading-pulse {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* 加载文本 */
+.loading-text {
+  color: #666;
+  font-size: 28rpx;
+  margin-top: 20rpx;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .loading-content {
+    background-color: rgba(31, 31, 31, 0.95);
+  }
+  
+  .loading-text {
+    color: #d9d9d9;
+  }
+  
+  .loading-spinner {
+    border-color: #434343;
+  }
+}
+
+/* 无遮罩模式 */
+.loading-container:not(.loading-mask) .loading-content {
+  background-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* 响应式适配 */
+@media screen and (max-width: 320px) {
+  .loading-content {
+    padding: 32rpx;
+  }
+  
+  .loading-small {
+    padding: 20rpx;
+  }
+  
+  .loading-large {
+    padding: 48rpx;
+  }
+}

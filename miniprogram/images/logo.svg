@@ -1,0 +1,13 @@
+<svg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'>
+  <defs>
+    <linearGradient id='logoGradient' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' style='stop-color:#4F46E5;stop-opacity:1' />
+      <stop offset='100%' style='stop-color:#7C3AED;stop-opacity:1' />
+    </linearGradient>
+  </defs>
+  <circle cx='60' cy='60' r='55' fill='url(#logoGradient)' stroke='#E5E7EB' stroke-width='2'/>
+  <rect x='30' y='35' width='60' height='40' rx='4' fill='white' stroke='#374151' stroke-width='2'/>
+  <text x='60' y='65' font-family='Arial, sans-serif' font-size='28' font-weight='bold' text-anchor='middle' fill='#374151'>P</text>
+  <line x1='25' y1='85' x2='95' y2='85' stroke='white' stroke-width='3' stroke-linecap='round'/>
+  <line x1='35' y1='90' x2='85' y2='90' stroke='white' stroke-width='2' stroke-linecap='round'/>
+</svg>

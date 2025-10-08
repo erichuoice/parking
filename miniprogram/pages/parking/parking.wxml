@@ -1,0 +1,347 @@
+<!--pages/parking/parking.wxml-->
+<view class="parking-container">
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 主要内容 -->
+  <view class="parking-content" wx:else>
+    <!-- 搜索和筛选栏 -->
+    <view class="search-bar">
+      <view class="search-input-wrapper">
+        <image class="search-icon" src="/images/icon-search.png" mode="aspectFit"></image>
+        <input 
+          class="search-input" 
+          placeholder="搜索车位号或楼层"
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          confirm-type="search"
+        />
+        <view class="clear-search" wx:if="{{searchKeyword}}" bindtap="onClearSearch">
+          <image src="/images/icon-close.png" mode="aspectFit"></image>
+        </view>
+      </view>
+      
+      <view class="filter-actions">
+        <view class="filter-btn" bindtap="onToggleFilters">
+          <image class="filter-icon" src="/images/icon-filter.png" mode="aspectFit"></image>
+          <text>筛选</text>
+        </view>
+        
+        <view class="view-mode-btn" bindtap="onToggleViewMode">
+          <image 
+            class="view-icon" 
+            src="/images/icon-{{viewMode === 'grid' ? 'list' : 'grid'}}.png" 
+            mode="aspectFit"
+          ></image>
+        </view>
+      </view>
+    </view>
+
+    <!-- 筛选面板 -->
+    <view class="filter-panel {{showFilters ? 'show' : ''}}">
+      <view class="filter-header">
+        <text class="filter-title">筛选条件</text>
+        <view class="filter-actions">
+          <text class="reset-btn" bindtap="onResetFilters">重置</text>
+          <text class="close-btn" bindtap="onToggleFilters">收起</text>
+        </view>
+      </view>
+      
+      <view class="filter-content">
+        <!-- 楼层筛选 -->
+        <view class="filter-group">
+          <text class="filter-label">楼层</text>
+          <picker 
+            class="filter-picker"
+            mode="selector"
+            range="{{floorOptions}}"
+            range-key="label"
+            value="{{currentFloorIndex}}"
+            bindchange="onFilterChange"
+            data-type="floor"
+          >
+            <view class="picker-text">
+              {{currentFloorLabel}}
+            </view>
+          </picker>
+        </view>
+        
+        <!-- 状态筛选 -->
+        <view class="filter-group">
+          <text class="filter-label">状态</text>
+          <picker 
+            class="filter-picker"
+            mode="selector"
+            range="{{statusOptions}}"
+            range-key="label"
+            value="{{currentStatusIndex}}"
+            bindchange="onFilterChange"
+            data-type="status"
+          >
+            <view class="picker-text">
+              {{currentStatusLabel}}
+            </view>
+          </picker>
+        </view>
+        
+        <!-- 价格筛选 -->
+        <view class="filter-group">
+          <text class="filter-label">价格</text>
+          <picker 
+            class="filter-picker"
+            mode="selector"
+            range="{{priceRangeOptions}}"
+            range-key="label"
+            value="{{currentPriceRangeIndex}}"
+            bindchange="onFilterChange"
+            data-type="priceRange"
+          >
+            <view class="picker-text">
+              {{currentPriceRangeLabel}}
+            </view>
+          </picker>
+        </view>
+        
+        <!-- 面积筛选 -->
+        <view class="filter-group">
+          <text class="filter-label">面积</text>
+          <picker 
+            class="filter-picker"
+            mode="selector"
+            range="{{areaOptions}}"
+            range-key="label"
+            value="{{currentAreaIndex}}"
+            bindchange="onFilterChange"
+            data-type="area"
+          >
+            <view class="picker-text">
+              {{currentAreaLabel}}
+            </view>
+          </picker>
+        </view>
+        
+        <!-- 排序方式 -->
+        <view class="filter-group">
+          <text class="filter-label">排序</text>
+          <picker 
+            class="filter-picker"
+            mode="selector"
+            range="{{sortOptions}}"
+            range-key="label"
+            value="{{currentSortIndex}}"
+            bindchange="onFilterChange"
+            data-type="sortBy"
+          >
+            <view class="picker-text">
+              {{currentSortLabel}}
+            </view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <!-- 结果统计 -->
+    <view class="result-stats">
+      <view class="stats-text">
+        <text>共找到 </text>
+        <text class="stats-number">{{filteredParkings.length}}</text>
+        <text> 个车位</text>
+      </view>
+      
+      <view class="ws-status">
+        <view class="status-dot {{wsConnected ? 'connected' : 'disconnected'}}"></view>
+        <text class="status-text">{{wsConnected ? '实时更新' : '离线模式'}}</text>
+      </view>
+    </view>
+
+    <!-- 车位列表 -->
+    <view class="parking-list-container">
+      <!-- 网格视图 -->
+      <view class="parking-grid" wx:if="{{viewMode === 'grid'}}">
+        <view 
+          class="parking-grid-item {{item.status}}"
+          wx:for="{{filteredParkings}}"
+          wx:key="id"
+          bindtap="onViewParking"
+          data-id="{{item.id}}"
+        >
+          <view class="parking-header">
+            <view class="parking-number">{{item.number}}</view>
+            <view class="favorite-btn" bindtap="onToggleFavorite" data-id="{{item.id}}" catchtap>
+              <image 
+                class="favorite-icon {{favoriteIds.has(item.id) ? 'favorited' : ''}}" 
+                src="/images/icon-{{favoriteIds.has(item.id) ? 'heart-filled' : 'heart'}}.png" 
+                mode="aspectFit"
+              ></image>
+            </view>
+          </view>
+          
+          <view class="parking-status {{item.status}}">{{item.status_text}}</view>
+          
+          <view class="parking-info">
+            <view class="info-row">
+              <text class="info-label">楼层：</text>
+              <text class="info-value">{{item.floor_name}}</text>
+            </view>
+            <view class="info-row">
+              <text class="info-label">面积：</text>
+              <text class="info-value">{{item.area}}㎡</text>
+            </view>
+          </view>
+          
+          <view class="parking-price">
+            <text class="price-value">{{item.price_text}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 列表视图 -->
+      <view class="parking-list" wx:else>
+        <view 
+          class="parking-list-item {{item.status}}"
+          wx:for="{{filteredParkings}}"
+          wx:key="id"
+          bindtap="onViewParking"
+          data-id="{{item.id}}"
+        >
+          <view class="item-left">
+            <view class="parking-number">{{item.number}}</view>
+            <view class="parking-details">
+              <text class="detail-text">{{item.floor_name}} · {{item.area}}㎡</text>
+              <view class="parking-status {{item.status}}">{{item.status_text}}</view>
+            </view>
+          </view>
+          
+          <view class="item-right">
+            <view class="parking-price">{{item.price_text}}</view>
+            <view class="favorite-btn" bindtap="onToggleFavorite" data-id="{{item.id}}" catchtap>
+              <image 
+                class="favorite-icon {{favoriteIds.has(item.id) ? 'favorited' : ''}}" 
+                src="/images/icon-{{favoriteIds.has(item.id) ? 'heart-filled' : 'heart'}}.png" 
+                mode="aspectFit"
+              ></image>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{filteredParkings.length === 0 && !loading}}">
+        <image class="empty-icon" src="/images/icon-empty-parking.png" mode="aspectFit"></image>
+        <text class="empty-text">暂无符合条件的车位</text>
+        <button class="reset-filter-btn" bindtap="onResetFilters">重置筛选条件</button>
+      </view>
+
+      <!-- 加载更多 -->
+      <view class="load-more" wx:if="{{loadingMore}}">
+        <view class="loading-spinner small"></view>
+        <text class="loading-text">加载更多...</text>
+      </view>
+      
+      <!-- 没有更多 -->
+      <view class="no-more" wx:if="{{!hasMore && filteredParkings.length > 0}}">
+        <text>已显示全部车位</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 车位详情弹窗 -->
+  <view class="parking-detail-modal {{showParkingDetail ? 'show' : ''}}" wx:if="{{selectedParking}}">
+    <view class="modal-mask" bindtap="onCloseParkingDetail"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">车位详情</text>
+        <view class="close-btn" bindtap="onCloseParkingDetail">
+          <image src="/images/icon-close.png" mode="aspectFit"></image>
+        </view>
+      </view>
+      
+      <view class="modal-body">
+        <view class="detail-header">
+          <view class="parking-number-large">{{selectedParking.number}}</view>
+          <view class="parking-status-large {{selectedParking.status}}">{{selectedParking.status_text}}</view>
+        </view>
+        
+        <view class="detail-info">
+          <view class="info-item">
+            <text class="info-label">楼层位置</text>
+            <text class="info-value">{{selectedParking.floor_name}}</text>
+          </view>
+          
+          <view class="info-item">
+            <text class="info-label">车位面积</text>
+            <text class="info-value">{{selectedParking.area}}㎡</text>
+          </view>
+          
+          <view class="info-item">
+            <text class="info-label">售价</text>
+            <text class="info-value price">{{selectedParking.price_text}}</text>
+          </view>
+          
+          <view class="info-item" wx:if="{{selectedParking.description}}">
+            <text class="info-label">描述</text>
+            <text class="info-value">{{selectedParking.description}}</text>
+          </view>
+          
+          <view class="info-item">
+            <text class="info-label">更新时间</text>
+            <text class="info-value">{{selectedParking.updated_at}}</text>
+          </view>
+        </view>
+        
+        <!-- 车位图片 -->
+        <view class="parking-images" wx:if="{{selectedParking.images && selectedParking.images.length > 0}}">
+          <text class="section-title">车位图片</text>
+          <scroll-view class="images-scroll" scroll-x>
+            <view class="images-list">
+              <image 
+                class="parking-image"
+                wx:for="{{selectedParking.images}}"
+                wx:key="*this"
+                src="{{item}}"
+                mode="aspectFill"
+                bindtap="onPreviewImage"
+                data-urls="{{selectedParking.images}}"
+                data-current="{{item}}"
+              ></image>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+      
+      <view class="modal-footer">
+        <button 
+          class="favorite-btn-large {{favoriteIds.has(selectedParking.id) ? 'favorited' : ''}}"
+          bindtap="onToggleFavorite"
+          data-id="{{selectedParking.id}}"
+        >
+          <image 
+            class="btn-icon" 
+            src="/images/icon-{{favoriteIds.has(selectedParking.id) ? 'heart-filled' : 'heart'}}.png" 
+            mode="aspectFit"
+          ></image>
+          <text>{{favoriteIds.has(selectedParking.id) ? '已收藏' : '收藏'}}</text>
+        </button>
+        
+        <button 
+          class="purchase-btn-large {{selectedParking.status !== 'available' ? 'disabled' : ''}}"
+          bindtap="onPurchaseParking"
+          data-id="{{selectedParking.id}}"
+          disabled="{{selectedParking.status !== 'available'}}"
+        >
+          <image class="btn-icon" src="/images/icon-purchase-white.png" mode="aspectFit"></image>
+          <text>{{selectedParking.status === 'available' ? '立即认购' : '不可认购'}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 刷新提示 -->
+  <view class="refresh-tip" wx:if="{{refreshing}}">
+    <view class="refresh-spinner"></view>
+    <text>刷新中...</text>
+  </view>
+</view>

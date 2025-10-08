@@ -1,0 +1,614 @@
+/* pages/index/index.wxss */
+.index-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  color: #fff;
+}
+
+.loading-spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  border-top: 4rpx solid #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  opacity: 0.8;
+}
+
+/* 主要内容 */
+.index-content {
+  padding-bottom: 40rpx;
+}
+
+/* 头部区域 */
+.header-section {
+  padding: 40rpx 30rpx;
+  color: #fff;
+}
+
+/* 用户信息 */
+.user-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  margin-right: 20rpx;
+}
+
+.user-text {
+  flex: 1;
+}
+
+.greeting {
+  font-size: 32rpx;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.welcome {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+.ws-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+}
+
+.status-dot.connected {
+  background-color: #4CAF50;
+  box-shadow: 0 0 10rpx rgba(76, 175, 80, 0.5);
+}
+
+.status-dot.disconnected {
+  background-color: #f44336;
+}
+
+.status-text {
+  font-size: 22rpx;
+  opacity: 0.8;
+}
+
+/* 开盘倒计时 */
+.countdown-section {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 20rpx;
+  padding: 30rpx;
+  backdrop-filter: blur(10px);
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+}
+
+.countdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30rpx;
+}
+
+.countdown-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+}
+
+.countdown-title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.countdown-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30rpx;
+}
+
+.countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 80rpx;
+}
+
+.countdown-number {
+  font-size: 48rpx;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 8rpx;
+}
+
+.countdown-label {
+  font-size: 22rpx;
+  opacity: 0.8;
+}
+
+.countdown-separator {
+  font-size: 36rpx;
+  font-weight: 600;
+  margin: 0 20rpx;
+  opacity: 0.6;
+}
+
+.countdown-text {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.opening-text {
+  font-size: 36rpx;
+  font-weight: 600;
+  animation: pulse 2s infinite;
+}
+
+.select-parking-btn {
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  color: #fff;
+  border: none;
+  border-radius: 50rpx;
+  padding: 24rpx 40rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(255, 107, 107, 0.3);
+  transition: all 0.3s ease;
+}
+
+.select-parking-btn:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 4rpx 10rpx rgba(255, 107, 107, 0.3);
+}
+
+.btn-icon {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 12rpx;
+}
+
+/* 统计数据 */
+.stats-section {
+  margin: 30rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+  position: relative;
+}
+
+.title-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+}
+
+.section-title text {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.title-more {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  color: #666;
+  font-size: 26rpx;
+}
+
+.more-arrow {
+  width: 20rpx;
+  height: 20rpx;
+  margin-left: 8rpx;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20rpx;
+}
+
+.stats-item {
+  text-align: center;
+  padding: 20rpx 10rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+}
+
+.stats-number {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.stats-number.available {
+  color: #4CAF50;
+}
+
+.stats-number.sold {
+  color: #f44336;
+}
+
+.stats-number.online {
+  color: #2196F3;
+}
+
+.stats-label {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 公告通知 */
+.notice-section {
+  margin: 30rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.notice-carousel {
+  margin-top: 20rpx;
+}
+
+.notice-swiper {
+  height: 160rpx;
+}
+
+.notice-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  height: 120rpx;
+}
+
+.notice-content {
+  flex: 1;
+  overflow: hidden;
+}
+
+.notice-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-summary {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.notice-arrow {
+  width: 24rpx;
+  height: 24rpx;
+  margin-left: 20rpx;
+}
+
+/* 热门车位 */
+.hot-parking-section {
+  margin: 30rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.parking-scroll {
+  margin-top: 20rpx;
+}
+
+.parking-list {
+  display: flex;
+  gap: 20rpx;
+  padding-bottom: 10rpx;
+}
+
+.parking-item {
+  flex-shrink: 0;
+  width: 240rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+}
+
+.parking-item:active {
+  border-color: var(--primary-color);
+  transform: translateY(-2rpx);
+}
+
+.parking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.parking-number {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.parking-status {
+  padding: 4rpx 12rpx;
+  border-radius: 20rpx;
+  font-size: 20rpx;
+  color: #fff;
+}
+
+.parking-status.available {
+  background-color: #4CAF50;
+}
+
+.parking-status.sold {
+  background-color: #f44336;
+}
+
+.parking-status.reserved {
+  background-color: #FF9800;
+}
+
+.parking-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.parking-floor,
+.parking-area {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.parking-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.price-label {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.price-value {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+/* 快捷功能 */
+.quick-actions {
+  margin: 30rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30rpx;
+  margin-top: 20rpx;
+}
+
+.action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx 10rpx;
+  border-radius: 12rpx;
+  transition: all 0.3s ease;
+}
+
+.action-item:active {
+  background-color: #f0f0f0;
+  transform: scale(0.95);
+}
+
+.action-icon {
+  width: 48rpx;
+  height: 48rpx;
+  margin-bottom: 12rpx;
+}
+
+.action-text {
+  font-size: 24rpx;
+  color: #333;
+  text-align: center;
+}
+
+/* 项目介绍 */
+.project-intro {
+  margin: 30rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.intro-content {
+  margin-top: 20rpx;
+}
+
+.intro-image {
+  width: 100%;
+  height: 300rpx;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.intro-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.intro-desc {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 20rpx;
+}
+
+.intro-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.feature-tag {
+  padding: 8rpx 16rpx;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 22rpx;
+  border-radius: 20rpx;
+}
+
+/* 刷新提示 */
+.refresh-tip {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 20rpx 30rpx;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  z-index: 1000;
+}
+
+.refresh-spinner {
+  width: 24rpx;
+  height: 24rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+  border-top: 2rpx solid #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 12rpx;
+}
+
+/* 动画 */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* 响应式适配 */
+@media screen and (max-width: 375px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15rpx;
+  }
+  
+  .actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20rpx;
+  }
+  
+  .countdown-number {
+    font-size: 40rpx;
+  }
+  
+  .parking-item {
+    width: 200rpx;
+  }
+}
+
+/* 安全区域适配 */
+.index-container {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .stats-section,
+  .notice-section,
+  .hot-parking-section,
+  .quick-actions,
+  .project-intro {
+    background: #1a1a1a;
+    color: #fff;
+  }
+  
+  .section-title text {
+    color: #fff;
+  }
+  
+  .stats-item,
+  .notice-item,
+  .parking-item {
+    background: #2a2a2a;
+  }
+  
+  .parking-number,
+  .intro-title {
+    color: #fff;
+  }
+  
+  .action-text {
+    color: #fff;
+  }
+}

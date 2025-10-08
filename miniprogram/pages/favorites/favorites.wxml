@@ -1,0 +1,288 @@
+<!--pages/favorites/favorites.wxml-->
+<view class="favorites-container">
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 主要内容 -->
+  <view class="main-content" wx:else>
+    <!-- 头部工具栏 -->
+    <view class="header-toolbar">
+      <view class="toolbar-left">
+        <text class="total-count">共 {{total}} 个收藏</text>
+        <view class="ws-status">
+          <view class="status-dot {{wsConnected ? 'connected' : 'disconnected'}}"></view>
+          <text class="status-text">{{wsConnected ? '实时' : '离线'}}</text>
+        </view>
+      </view>
+      <view class="toolbar-right">
+        <view class="tool-btn" bindtap="onShowSearch">
+          <image class="tool-icon" src="/images/search.png" mode="aspectFit"></image>
+        </view>
+        <view class="tool-btn" bindtap="onShowSort">
+          <image class="tool-icon" src="/images/sort.png" mode="aspectFit"></image>
+        </view>
+      </view>
+    </view>
+
+    <!-- 搜索栏 -->
+    <view class="search-bar {{showSearch ? 'show' : ''}}">
+      <view class="search-input-wrapper">
+        <image class="search-icon" src="/images/search.png" mode="aspectFit"></image>
+        <input 
+          class="search-input" 
+          placeholder="搜索车位号、楼层..."
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+          focus="{{showSearch}}"
+        />
+        <view class="clear-btn" wx:if="{{searchKeyword}}" bindtap="onClearSearch">
+          <image src="/images/close.png" mode="aspectFit"></image>
+        </view>
+      </view>
+      <view class="search-actions">
+        <button class="search-btn" bindtap="onSearchConfirm">搜索</button>
+        <button class="cancel-btn" bindtap="onHideSearch">取消</button>
+      </view>
+    </view>
+
+    <!-- 收藏列表 -->
+    <view class="favorites-list" wx:if="{{favorites.length > 0}}">
+      <view 
+        class="favorite-item" 
+        wx:for="{{favorites}}" 
+        wx:key="id"
+        bindtap="onShowDetail"
+        data-parking="{{item.parking}}"
+      >
+        <view class="item-header">
+          <view class="parking-number">{{item.parking.number}}</view>
+          <view class="parking-status" style="color: {{getStatusColor(item.parking.status)}}">
+            {{getStatusText(item.parking.status)}}
+          </view>
+        </view>
+        
+        <view class="item-content">
+          <view class="parking-info">
+            <view class="info-row">
+              <text class="info-label">楼层：</text>
+              <text class="info-value">{{item.parking.floor}}层</text>
+            </view>
+            <view class="info-row">
+              <text class="info-label">面积：</text>
+              <text class="info-value">{{item.parking.area}}㎡</text>
+            </view>
+            <view class="info-row">
+              <text class="info-label">售价：</text>
+              <text class="info-value price">¥{{formatPrice(item.parking.price)}}</text>
+            </view>
+          </view>
+          
+          <view class="parking-image" wx:if="{{item.parking.images && item.parking.images.length > 0}}">
+            <image 
+              class="image" 
+              src="{{item.parking.images[0]}}" 
+              mode="aspectFill"
+            ></image>
+          </view>
+        </view>
+        
+        <view class="item-footer">
+          <view class="favorite-time">
+            <text class="time-label">收藏时间：</text>
+            <text class="time-value">{{formatTime(item.created_at)}}</text>
+          </view>
+          <view class="item-actions">
+            <button 
+              class="action-btn remove-btn" 
+              catchtap="onRemoveFavorite"
+              data-id="{{item.id}}"
+              data-parking-id="{{item.parking_id}}"
+            >
+              取消收藏
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:else>
+      <image class="empty-icon" src="/images/empty-favorites.png" mode="aspectFit"></image>
+      <text class="empty-title">暂无收藏车位</text>
+      <text class="empty-desc">去选购页面收藏心仪的车位吧</text>
+      <button class="empty-btn" bindtap="onGoToParking">
+        去选购车位
+      </button>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{favorites.length > 0}}">
+      <view class="loading-more" wx:if="{{loadingMore}}">
+        <view class="loading-spinner small"></view>
+        <text>加载中...</text>
+      </view>
+      <view class="no-more" wx:elif="{{!hasMore}}">
+        <text>没有更多了</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 排序面板 -->
+  <view class="sort-panel {{showSort ? 'show' : ''}}">
+    <view class="panel-mask" bindtap="onHideSort"></view>
+    <view class="panel-content">
+      <view class="panel-header">
+        <text class="panel-title">排序方式</text>
+        <view class="close-btn" bindtap="onHideSort">
+          <image src="/images/close.png" mode="aspectFit"></image>
+        </view>
+      </view>
+      
+      <view class="sort-options">
+        <view 
+          class="sort-option {{sortBy === 'created_at' && sortOrder === 'desc' ? 'active' : ''}}"
+          bindtap="onSelectSort"
+          data-sort="created_at"
+          data-order="desc"
+        >
+          <text>收藏时间（最新）</text>
+          <image class="check-icon" src="/images/check.png" mode="aspectFit"></image>
+        </view>
+        
+        <view 
+          class="sort-option {{sortBy === 'created_at' && sortOrder === 'asc' ? 'active' : ''}}"
+          bindtap="onSelectSort"
+          data-sort="created_at"
+          data-order="asc"
+        >
+          <text>收藏时间（最早）</text>
+          <image class="check-icon" src="/images/check.png" mode="aspectFit"></image>
+        </view>
+        
+        <view 
+          class="sort-option {{sortBy === 'price' && sortOrder === 'asc' ? 'active' : ''}}"
+          bindtap="onSelectSort"
+          data-sort="price"
+          data-order="asc"
+        >
+          <text>价格（低到高）</text>
+          <image class="check-icon" src="/images/check.png" mode="aspectFit"></image>
+        </view>
+        
+        <view 
+          class="sort-option {{sortBy === 'price' && sortOrder === 'desc' ? 'active' : ''}}"
+          bindtap="onSelectSort"
+          data-sort="price"
+          data-order="desc"
+        >
+          <text>价格（高到低）</text>
+          <image class="check-icon" src="/images/check.png" mode="aspectFit"></image>
+        </view>
+        
+        <view 
+          class="sort-option {{sortBy === 'area' && sortOrder === 'asc' ? 'active' : ''}}"
+          bindtap="onSelectSort"
+          data-sort="area"
+          data-order="asc"
+        >
+          <text>面积（小到大）</text>
+          <image class="check-icon" src="/images/check.png" mode="aspectFit"></image>
+        </view>
+        
+        <view 
+          class="sort-option {{sortBy === 'area' && sortOrder === 'desc' ? 'active' : ''}}"
+          bindtap="onSelectSort"
+          data-sort="area"
+          data-order="desc"
+        >
+          <text>面积（大到小）</text>
+          <image class="check-icon" src="/images/check.png" mode="aspectFit"></image>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 车位详情弹窗 -->
+  <view class="detail-modal {{showDetail ? 'show' : ''}}" wx:if="{{selectedParking}}">
+    <view class="modal-mask" bindtap="onCloseDetail"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">车位详情</text>
+        <view class="close-btn" bindtap="onCloseDetail">
+          <image src="/images/close.png" mode="aspectFit"></image>
+        </view>
+      </view>
+      
+      <view class="modal-body">
+        <view class="parking-detail">
+          <view class="detail-header">
+            <text class="parking-number">{{selectedParking.number}}</text>
+            <view class="parking-status" style="color: {{getStatusColor(selectedParking.status)}}">
+              {{getStatusText(selectedParking.status)}}
+            </view>
+          </view>
+          
+          <view class="detail-info">
+            <view class="info-grid">
+              <view class="info-item">
+                <text class="info-label">楼层</text>
+                <text class="info-value">{{selectedParking.floor}}层</text>
+              </view>
+              <view class="info-item">
+                <text class="info-label">面积</text>
+                <text class="info-value">{{selectedParking.area}}㎡</text>
+              </view>
+              <view class="info-item">
+                <text class="info-label">售价</text>
+                <text class="info-value price">¥{{formatPrice(selectedParking.price)}}</text>
+              </view>
+              <view class="info-item">
+                <text class="info-label">更新时间</text>
+                <text class="info-value">{{formatTime(selectedParking.updated_at)}}</text>
+              </view>
+            </view>
+            
+            <view class="description" wx:if="{{selectedParking.description}}">
+              <text class="desc-label">描述：</text>
+              <text class="desc-content">{{selectedParking.description}}</text>
+            </view>
+          </view>
+          
+          <!-- 车位图片 -->
+          <view class="parking-images" wx:if="{{selectedParking.images && selectedParking.images.length > 0}}">
+            <scroll-view class="images-scroll" scroll-x>
+              <view class="image-item" wx:for="{{selectedParking.images}}" wx:key="*this">
+                <image class="parking-image" src="{{item}}" mode="aspectFill"></image>
+              </view>
+            </scroll-view>
+          </view>
+        </view>
+      </view>
+      
+      <view class="modal-footer">
+        <button class="footer-btn secondary" bindtap="onGoToParkingDetail">
+          查看详情
+        </button>
+        <button 
+          class="footer-btn primary" 
+          bindtap="onPurchaseParking"
+          disabled="{{selectedParking.status !== 'available'}}"
+        >
+          {{selectedParking.status === 'available' ? '立即认购' : '不可认购'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 刷新提示 -->
+  <view class="refresh-tip {{refreshing ? 'show' : ''}}">
+    <view class="tip-content">
+      <view class="loading-spinner small"></view>
+      <text>刷新中...</text>
+    </view>
+  </view>
+</view>

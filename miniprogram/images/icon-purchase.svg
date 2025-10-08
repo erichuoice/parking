@@ -1,0 +1,6 @@
+<svg width='32' height='32' viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'>
+  <path d='M6 8l2-2h16l2 2v16l-2 2H8l-2-2V8z' fill='#10B981' stroke='#059669' stroke-width='1'/>
+  <path d='M12 14h8M16 10v8' stroke='white' stroke-width='2' stroke-linecap='round'/>
+  <circle cx='10' cy='26' r='2' fill='#374151'/>
+  <circle cx='22' cy='26' r='2' fill='#374151'/>
+</svg>
