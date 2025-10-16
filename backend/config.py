@@ -11,7 +11,7 @@ class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY') or 'jwt-secret-string-change-in-production'
-    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=24)
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(days=30)  # 30天，开发环境延长有效期
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
     
     # 微信小程序配置
@@ -33,14 +33,19 @@ class DevelopmentConfig(Config):
     """开发环境配置"""
     DEBUG = True
     SQLALCHEMY_DATABASE_URI = os.environ.get('DEV_DATABASE_URL') or \
-        'sqlite:///' + os.path.join(os.path.dirname(__file__), 'parking_dev.db')
-    
+        'sqlite:///' + os.path.join(os.path.dirname(__file__), '..', 'instance', 'parking_dev.db')
+
     # 开发环境允许所有来源的CORS请求
     CORS_ORIGINS = ['*']
-    
+
     # WebSocket配置
     SOCKETIO_ASYNC_MODE = 'eventlet'
     SOCKETIO_CORS_ALLOWED_ORIGINS = '*'
+
+    # 开发环境微信小程序配置（用于测试）
+    # 在生产环境中，请使用真实的小程序AppID和AppSecret
+    WECHAT_APP_ID = os.environ.get('WECHAT_APP_ID') or 'wx_test_app_id_for_development'
+    WECHAT_APP_SECRET = os.environ.get('WECHAT_APP_SECRET') or 'wx_test_app_secret_for_development'
 
 class TestingConfig(Config):
     """测试环境配置"""

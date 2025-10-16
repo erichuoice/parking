@@ -1,0 +1,155 @@
+<!--pages/parking/parking.wxml-->
+<view class="container">
+  <!-- 筛选栏 -->
+  <view class="filter-bar">
+    <!-- 车位类型选择 -->
+    <view class="filter-section">
+      <view class="filter-types">
+        <view class="filter-type {{currentType === 'all' ? 'active' : ''}}" bindtap="selectType" data-type="all">
+          <text class="filter-type-icon">🚗</text>
+          <text class="filter-type-text">全部类型</text>
+        </view>
+        <view class="filter-type {{currentType === 'standard' ? 'active' : ''}}" bindtap="selectType" data-type="standard">
+          <text class="filter-type-icon">🚙</text>
+          <text class="filter-type-text">标准车位</text>
+        </view>
+        <view class="filter-type {{currentType === 'large' ? 'active' : ''}}" bindtap="selectType" data-type="large">
+          <text class="filter-type-icon">🚐</text>
+          <text class="filter-type-text">子母车位</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 楼层选择 -->
+    <view class="filter-section" wx:if="{{floors.length > 0}}">
+      <scroll-view scroll-x class="floor-scroll">
+        <view class="floor-list">
+          <view class="floor-item {{currentFloor === item.floor ? 'active' : ''}}"
+                wx:for="{{floors}}" wx:key="floor"
+                bindtap="selectFloor" data-floor="{{item.floor}}">
+            <text class="floor-name">{{item.name}}</text>
+            <text class="floor-count">{{item.available}}/{{item.total}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 车位列表 -->
+  <view class="parking-list">
+    <view class="parking-item"
+          wx:for="{{parkingList}}" wx:key="id"
+          bindtap="selectParking" data-parking="{{item}}">
+
+      <view class="parking-info">
+        <view class="parking-number">{{item.number}}</view>
+        <view class="parking-details">
+          <view class="detail-item">
+            <text class="label">楼层：</text>
+            <text class="value">{{item.floor}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="label">类型：</text>
+            <text class="value">{{item.type === 'standard' ? '标准车位' : '子母车位'}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="label">面积：</text>
+            <text class="value">{{item.area}}㎡</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="parking-status">
+        <view class="status-badge {{item.status}}">
+          {{item.status === 'available' ? '可售' : (item.status === 'reserved' ? '已认购' : '已售')}}
+        </view>
+        <view class="price">¥{{item.price}}</view>
+
+        <view class="actions" wx:if="{{item.status === 'available'}}">
+          <button class="action-btn favorite" bindtap="toggleFavorite" data-parking="{{item}}" catch:tap="true">
+            {{item.isFavorite ? '❤️' : '🤍'}}
+          </button>
+          <button class="action-btn purchase" bindtap="purchaseParking" data-parking="{{item}}" catch:tap="true">
+            立即认购
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{parkingList.length === 0 && !loading}}">
+      <text class="empty-icon">🚗</text>
+      <text class="empty-text">暂无可售车位</text>
+    </view>
+
+    <!-- 加载中 -->
+    <view class="loading" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 底部统计 -->
+  <view class="bottom-stats">
+    <view class="stat-item">
+      <text class="stat-label">可售车位</text>
+      <text class="stat-value available">{{availableCount}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">已认购</text>
+      <text class="stat-value reserved">{{reservedCount}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">已售出</text>
+      <text class="stat-value sold">{{soldCount}}</text>
+    </view>
+  </view>
+
+  <!-- 车位详情弹窗 -->
+  <view class="modal-mask" wx:if="{{showParkingModal}}" bindtap="hideParkingModal">
+    <view class="modal-container" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">车位 {{selectedParking.number}}</text>
+        <text class="modal-close" bindtap="hideParkingModal">×</text>
+      </view>
+
+      <view class="modal-content">
+        <view class="detail-row">
+          <text class="label">楼层：</text>
+          <text class="value">{{selectedParking.floor}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="label">类型：</text>
+          <text class="value">{{selectedParking.type === 'standard' ? '标准车位' : '子母车位'}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="label">面积：</text>
+          <text class="value">{{selectedParking.area}}㎡</text>
+        </view>
+        <view class="detail-row price-row">
+          <text class="label">价格：</text>
+          <text class="value price">¥{{selectedParking.price}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="label">状态：</text>
+          <text class="value status {{selectedParking.status}}">
+            {{selectedParking.status === 'available' ? '可售' : (selectedParking.status === 'reserved' ? '已认购' : '已售')}}
+          </text>
+        </view>
+      </view>
+
+      <view class="modal-actions">
+        <button class="modal-btn cancel" bindtap="hideParkingModal">取消</button>
+        <button class="modal-btn confirm"
+                bindtap="confirmPurchase"
+                wx:if="{{selectedParking.status === 'available'}}">
+          立即认购
+        </button>
+        <button class="modal-btn disabled"
+                disabled="true"
+                wx:else>
+          {{selectedParking.status === 'reserved' ? '已认购' : '已售'}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

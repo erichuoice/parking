@@ -15,11 +15,30 @@ connected_users = {}
 
 def init_websocket(socketio):
     """初始化WebSocket事件处理"""
-    
+
     @socketio.on('connect')
     def on_connect(auth=None):
         """客户端连接事件"""
         try:
+            # 获取客户端IP
+            if hasattr(request, 'remote_addr'):
+                ip = request.remote_addr or 'unknown'
+            elif hasattr(request, 'sid'):
+                ip = f'session_{request.sid}'
+            else:
+                ip = 'unknown'
+
+            print(f"\n{'='*50}")
+            print(f"🔌 WebSocket连接请求")
+            print(f"📅 时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+            print(f"🌐 IP: {ip}")
+            print(f"🆔 Session ID: {request.sid}")
+
+            if auth:
+                print(f"🔑 认证信息: {json.dumps(auth, ensure_ascii=False)}")
+            else:
+                print(f"🔑 认证信息: 无")
+
             # 验证JWT token
             if auth and 'token' in auth:
                 try:
@@ -34,8 +53,10 @@ def init_websocket(socketio):
                         'connected_at': datetime.utcnow().isoformat()
                     }
                     
+                    print(f"✅ WebSocket认证成功: 用户 {user_id} ({user_type})")
+                    print(f"{'='*50}\n")
                     current_app.logger.info(f'用户 {user_id} ({user_type}) 已连接 WebSocket')
-                    
+
                     # 发送连接成功消息
                     emit('connected', {
                         'success': True,
@@ -43,8 +64,10 @@ def init_websocket(socketio):
                         'user_id': user_id,
                         'user_type': user_type
                     })
-                    
+
                 except Exception as e:
+                    print(f"❌ WebSocket认证失败: {str(e)}")
+                    print(f"{'='*50}\n")
                     current_app.logger.error(f'WebSocket token验证失败: {str(e)}')
                     emit('error', {'message': 'Token验证失败'})
                     disconnect()
@@ -56,14 +79,18 @@ def init_websocket(socketio):
                     'user_type': 'anonymous',
                     'connected_at': datetime.utcnow().isoformat()
                 }
-                
+
+                print(f"✅ WebSocket匿名连接成功")
+                print(f"{'='*50}\n")
                 emit('connected', {
                     'success': True,
                     'message': '匿名连接成功',
                     'user_type': 'anonymous'
                 })
-                
+
         except Exception as e:
+            print(f"❌ WebSocket连接错误: {str(e)}")
+            print(f"{'='*50}\n")
             current_app.logger.error(f'WebSocket连接错误: {str(e)}')
             emit('error', {'message': '连接失败'})
             disconnect()
@@ -75,9 +102,27 @@ def init_websocket(socketio):
         try:
             if request.sid in connected_users:
                 user_info = connected_users[request.sid]
-                current_app.logger.info(f'用户 {user_info.get("user_id", "匿名")} 断开 WebSocket 连接')
+                user_id = user_info.get("user_id", "匿名")
+                user_type = user_info.get("user_type", "unknown")
+
+                print(f"\n{'='*50}")
+                print(f"🔌 WebSocket断开连接")
+                print(f"📅 时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+                print(f"🆔 Session ID: {request.sid}")
+                print(f"👤 用户: {user_id} ({user_type})")
+                print(f"{'='*50}\n")
+
+                current_app.logger.info(f'用户 {user_id} ({user_type}) 断开 WebSocket 连接')
                 del connected_users[request.sid]
+            else:
+                print(f"\n{'='*50}")
+                print(f"🔌 WebSocket断开连接")
+                print(f"📅 时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+                print(f"🆔 Session ID: {request.sid}")
+                print(f"👤 用户: 未知 (未在连接列表中)")
+                print(f"{'='*50}\n")
         except Exception as e:
+            print(f"❌ WebSocket断开连接错误: {str(e)}")
             current_app.logger.error(f'WebSocket断开连接错误: {str(e)}')
     
     @socketio.on('join_floor')

@@ -1,0 +1,308 @@
+/*
+ * 恒兆公馆车位开盘小程序 - 主题样式
+ * 2025年现代化设计主题
+ */
+
+/* 品牌主题色 - 高端优雅 */
+:root {
+  /* 主品牌色 - 恒兆蓝 */
+  --brand-primary: #2C5F8D;
+  --brand-primary-light: #4A7BA7;
+  --brand-primary-dark: #1E4368;
+  --brand-primary-gradient: linear-gradient(135deg, #2C5F8D 0%, #4A7BA7 100%);
+
+  /* 辅助色 - 豪华金 */
+  --brand-accent: #D4A574;
+  --brand-accent-light: #E8C5A0;
+  --brand-accent-dark: #B8935F;
+  --brand-accent-gradient: linear-gradient(135deg, #D4A574 0%, #E8C5A0 100%);
+
+  /* 车位状态专用色 */
+  --status-available: #52C41A;
+  --status-available-bg: #F6FFED;
+  --status-available-border: #B7EB8F;
+
+  --status-reserved: #FA8C16;
+  --status-reserved-bg: #FFF7E6;
+  --status-reserved-border: #FFD591;
+
+  --status-sold: #FF4D4F;
+  --status-sold-bg: #FFF2F0;
+  --status-sold-border: #FFCCC7;
+
+  /* 背景纹理 */
+  --bg-pattern:
+    radial-gradient(circle at 20% 80%, rgba(44, 95, 141, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(212, 165, 116, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(44, 95, 141, 0.03) 0%, transparent 50%);
+
+  /* 特殊效果色 */
+  --shadow-brand: 0 8rpx 32rpx rgba(44, 95, 141, 0.15);
+  --shadow-accent: 0 8rpx 32rpx rgba(212, 165, 116, 0.15);
+  --shadow-luxury: 0 16rpx 64rpx rgba(212, 165, 116, 0.2);
+}
+
+/* 豪华品牌样式 */
+.brand-card {
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-brand);
+  border: 1rpx solid rgba(44, 95, 141, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: var(--brand-primary-gradient);
+}
+
+.brand-card-luxury {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FAFBFC 100%);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-luxury);
+  border: 1rpx solid rgba(212, 165, 116, 0.2);
+}
+
+.brand-card-luxury::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6rpx;
+  background: var(--brand-accent-gradient);
+}
+
+/* 品牌按钮 */
+.btn-brand {
+  background: var(--brand-primary-gradient);
+  color: white;
+  border: none;
+  box-shadow: var(--shadow-brand);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-brand::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left var(--transition-slow);
+}
+
+.btn-brand:hover::before {
+  left: 100%;
+}
+
+.btn-luxury {
+  background: var(--brand-accent-gradient);
+  color: white;
+  box-shadow: var(--shadow-accent);
+}
+
+.btn-luxury:hover {
+  transform: translateY(-2rpx);
+  box-shadow: var(--shadow-luxury);
+}
+
+/* 品牌色彩文字 */
+.text-brand { color: var(--brand-primary); }
+.text-accent { color: var(--brand-accent); }
+
+/* 车位状态样式 */
+.status-available {
+  background: var(--status-available-bg);
+  color: var(--status-available);
+  border: 1rpx solid var(--status-available-border);
+}
+
+.status-reserved {
+  background: var(--status-reserved-bg);
+  color: var(--status-reserved);
+  border: 1rpx solid var(--status-reserved-border);
+}
+
+.status-sold {
+  background: var(--status-sold-bg);
+  color: var(--status-sold);
+  border: 1rpx solid var(--status-sold-border);
+}
+
+/* 豪华分割线 */
+.divider-brand {
+  height: 2rpx;
+  background: var(--brand-primary-gradient);
+  margin: var(--spacing-lg) 0;
+}
+
+.divider-luxury {
+  height: 2rpx;
+  background: var(--brand-accent-gradient);
+  margin: var(--spacing-lg) 0;
+}
+
+/* 品牌图标样式 */
+.icon-brand {
+  color: var(--brand-primary);
+}
+
+.icon-accent {
+  color: var(--brand-accent);
+}
+
+/* 特殊背景效果 */
+.bg-brand {
+  background: var(--bg-pattern), var(--bg-secondary);
+}
+
+.bg-luxury {
+  background:
+    radial-gradient(circle at 80% 20%, rgba(212, 165, 116, 0.08) 0%, transparent 50%),
+    var(--bg-secondary);
+}
+
+/* 品牌动画 */
+.brand-fade-in {
+  animation: brandFadeIn var(--transition-slow) ease-out;
+}
+
+@keyframes brandFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(30rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.brand-slide-up {
+  animation: brandSlideUp var(--transition-normal) ease-out;
+}
+
+@keyframes brandSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(50rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 品牌悬浮效果 */
+.brand-hover {
+  transition: all var(--transition-normal);
+}
+
+.brand-hover:hover {
+  transform: translateY(-4rpx);
+  box-shadow: var(--shadow-luxury);
+}
+
+/* 豪华文字效果 */
+.luxury-text {
+  background: var(--brand-accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 600;
+}
+
+/* 高级卡片阴影效果 */
+.card-elevation-1 {
+  box-shadow:
+    0 2rpx 4rpx rgba(0, 0, 0, 0.04),
+    0 8rpx 16rpx rgba(0, 0, 0, 0.08),
+    0 16rpx 32rpx rgba(0, 0, 0, 0.08);
+}
+
+.card-elevation-2 {
+  box-shadow:
+    0 4rpx 8rpx rgba(0, 0, 0, 0.08),
+    0 12rpx 24rpx rgba(0, 0, 0, 0.12),
+    0 24rpx 48rpx rgba(0, 0, 0, 0.12);
+}
+
+.card-elevation-3 {
+  box-shadow:
+    0 8rpx 16rpx rgba(0, 0, 0, 0.12),
+    0 24rpx 48rpx rgba(0, 0, 0, 0.16),
+    0 48rpx 96rpx rgba(0, 0, 0, 0.16);
+}
+
+/* 品牌渐变边框 */
+.border-brand-gradient {
+  position: relative;
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+}
+
+.border-brand-gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2rpx;
+  background: var(--brand-primary-gradient);
+  border-radius: inherit;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: xor;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+}
+
+/* 品牌微交互 */
+.brand-scale {
+  transition: transform var(--transition-fast);
+}
+
+.brand-scale:active {
+  transform: scale(0.98);
+}
+
+.brand-rotate {
+  transition: transform var(--transition-normal);
+}
+
+.brand-rotate:hover {
+  transform: rotate(5deg);
+}
+
+/* 特殊光效 */
+.brand-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-shine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  animation: shine 3s infinite;
+}
+
+@keyframes shine {
+  0% { left: -100%; }
+  20%, 100% { left: 200%; }
+}

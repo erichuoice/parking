@@ -45,15 +45,13 @@ def insert_initial_data():
     
     # 1. 创建管理员账户
     print("创建管理员账户...")
-    # 使用简单的SHA256哈希
-    password_hash = hashlib.sha256('admin123'.encode()).hexdigest()
     admin = Admin(
         username='admin',
-        password_hash=password_hash,
         name='系统管理员',
         email='admin@hengzhao.com',
         is_active=True
     )
+    admin.set_password('admin123')  # 使用模型的方法来设置密码
     db.session.add(admin)
     
     # 2. 创建系统设置
@@ -192,35 +190,46 @@ def create_parking_data():
 def create_test_users():
     """创建测试用户（可选）"""
     print("创建测试用户...")
-    
+
     test_users = [
         {
-            'openid': 'test_openid_001',
+            'wechat_openid': 'test_openid_001',
             'name': '张三',
             'phone': '13800138001',
-            'id_card': '110101199001011234',
-            'avatar': 'https://example.com/avatar1.jpg'
+            'id_card': '110101199001011234'
         },
         {
-            'openid': 'test_openid_002',
+            'wechat_openid': 'test_openid_002',
             'name': '李四',
             'phone': '13800138002',
-            'id_card': '110101199002021234',
-            'avatar': 'https://example.com/avatar2.jpg'
+            'id_card': '110101199002021234'
         },
         {
-            'openid': 'test_openid_003',
+            'wechat_openid': 'test_openid_003',
             'name': '王五',
             'phone': '13800138003',
-            'id_card': '110101199003031234',
-            'avatar': 'https://example.com/avatar3.jpg'
+            'id_card': '110101199003031234'
+        },
+        {
+            'wechat_openid': 'oGuQ_11HlIc5YEQGO8k8ekcFgLFg',
+            'name': 'aaa',
+            'phone': '18826089728',
+            'id_card': '110101199004071234'
         }
     ]
-    
+
     for user_data in test_users:
-        user = User(**user_data)
+        user = User(
+            wechat_openid=user_data['wechat_openid'],
+            name=user_data['name'],
+            phone=user_data['phone'],
+            id_card=user_data['id_card'],
+            is_active=True,
+            created_at=datetime.utcnow(),
+            updated_at=datetime.utcnow()
+        )
         db.session.add(user)
-    
+
     db.session.commit()
     print(f"创建了 {len(test_users)} 个测试用户")
 

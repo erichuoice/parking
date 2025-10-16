@@ -1,0 +1,5 @@
+{
+  "navigationBarTitleText": "选购结果",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 100
+}
