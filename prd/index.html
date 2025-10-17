@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恒兆公馆车位开盘管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1890FF;
+            --success-color: #52C41A;
+            --warning-color: #FA8C16;
+            --danger-color: #F5222D;
+            --gray-color: #8C8C8C;
+            --reserved-color: #ff85c0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, var(--primary-color), #096dd9);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 4px 0;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .main-content {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin: 20px;
+            padding: 24px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat-card.success {
+            background: linear-gradient(135deg, var(--success-color), #389e0d);
+        }
+        
+        .stat-card.warning {
+            background: linear-gradient(135deg, var(--warning-color), #d46b08);
+        }
+        
+        .stat-card.danger {
+            background: linear-gradient(135deg, var(--danger-color), #cf1322);
+        }
+        
+        .parking-spot {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2px;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .parking-spot:hover {
+            transform: scale(1.1);
+        }
+        
+        .spot-available {
+            background-color: var(--success-color);
+        }
+        
+        .spot-reserved {
+            background-color: var(--reserved-color);
+        }
+        
+        .spot-sold {
+            background-color: var(--danger-color);
+        }
+        
+        .spot-unavailable {
+            background-color: var(--gray-color);
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), #096dd9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #096dd9);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #389e0d);
+            border: none;
+        }
+        
+        .table th {
+            background-color: #fafafa;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .badge-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .page-header {
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        .text-reserved {
+            color: var(--reserved-color) !important;
+        }
+        
+        /* 批量导入样式 */
+        .step-item {
+            text-align: center;
+            position: relative;
+            flex: 1;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .step-item.active .step-number {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .step-item.completed .step-number {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .step-text {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .step-item.active .step-text {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+        
+        .upload-area {
+            border-color: #dee2e6 !important;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color) !important;
+            background-color: #f8f9fa;
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--primary-color) !important;
+            background-color: rgba(24, 144, 255, 0.1);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <i class="fas fa-car fa-3x text-primary mb-3"></i>
+                <h3>恒兆公馆车位管理系统</h3>
+                <p class="text-muted">管理员登录</p>
+            </div>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">用户名</label>
+                    <input type="text" class="form-control" id="username" value="admin" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-control" id="password" value="admin123" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-sign-in-alt me-2"></i>登录
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 主界面 -->
+    <div id="mainApp" class="d-none">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- 侧边栏 -->
+                <div class="col-md-2 sidebar p-0">
+                    <div class="p-3">
+                        <h5 class="text-white mb-4">
+                            <i class="fas fa-car me-2"></i>车位管理系统
+                        </h5>
+                        <nav class="nav flex-column">
+                            <a class="nav-link active" href="#" data-page="dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i>仪表板
+                            </a>
+                            <a class="nav-link" href="#" data-page="customers">
+                                <i class="fas fa-users me-2"></i>客户管理
+                            </a>
+                            <a class="nav-link" href="#" data-page="parking">
+                                <i class="fas fa-car me-2"></i>车位管理
+                            </a>
+                            <a class="nav-link" href="#" data-page="subscriptions">
+                                <i class="fas fa-clipboard-list me-2"></i>认购管理
+                            </a>
+                            <a class="nav-link" href="#" data-page="settings">
+                                <i class="fas fa-cog me-2"></i>系统设置
+                            </a>
+                            <a class="nav-link" href="#" onclick="logout()">
+                                <i class="fas fa-sign-out-alt me-2"></i>退出登录
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- 主内容区 -->
+                <div class="col-md-10">
+                    <!-- 仪表板页面 -->
+                    <div id="dashboardPage" class="page-content">
+                        <div class="main-content">
+                            <div class="page-header">
+                                <h2><i class="fas fa-tachometer-alt me-2"></i>数据仪表板</h2>
+                                <p class="text-muted">实时监控车位开盘数据</p>
+                            </div>
+
+                            <!-- 统计卡片 -->
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h3 class="mb-0">156</h3>
+                                                <p class="mb-0">注册客户</p>
+                                            </div>
+                                            <i class="fas fa-users fa-2x opacity-75"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card success">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h3 class="mb-0">89</h3>
+                                                <p class="mb-0">在线用户</p>
+                                            </div>
+                                            <i class="fas fa-user-check fa-2x opacity-75"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card warning">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h3 class="mb-0">234</h3>
+                                                <p class="mb-0">收藏次数</p>
+                                            </div>
+                                            <i class="fas fa-heart fa-2x opacity-75"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card danger">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h3 class="mb-0">45</h3>
+                                                <p class="mb-0">已认购</p>
+                                            </div>
+                                            <i class="fas fa-handshake fa-2x opacity-75"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 图表区域 -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5>用户登录趋势</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="chart-container">
+                                                <canvas id="loginChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5>车位状态分布</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="chart-container">
+                                                <canvas id="parkingChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 实时数据 -->
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5>实时活动</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="realTimeActivity">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <span class="badge bg-success me-2">登录</span>
+                                                    <span>用户 张三 刚刚登录系统</span>
+                                                    <small class="text-muted ms-auto">2分钟前</small>
+                                                </div>
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <span class="badge bg-warning me-2">收藏</span>
+                                                    <span>用户 李四 收藏了车位 B1-1025</span>
+                                                    <small class="text-muted ms-auto">5分钟前</small>
+                                                </div>
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <span class="badge bg-danger me-2">认购</span>
+                                                    <span>用户 王五 认购了车位 B2-2056</span>
+                                                    <small class="text-muted ms-auto">8分钟前</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 客户管理页面 -->
+                    <div id="customersPage" class="page-content d-none">
+                        <div class="main-content">
+                            <div class="page-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h2><i class="fas fa-users me-2"></i>客户管理</h2>
+                                        <p class="text-muted">管理注册客户信息和状态</p>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+                                            <i class="fas fa-plus me-2"></i>添加客户
+                                        </button>
+                                        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#batchImportModal">
+                                            <i class="fas fa-upload me-2"></i>批量导入
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 搜索和筛选 -->
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" placeholder="搜索客户姓名或手机号" id="customerSearch">
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="statusFilter">
+                                        <option value="">全部状态</option>
+                                        <option value="online">在线</option>
+                                        <option value="offline">离线</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="subscriptionFilter">
+                                        <option value="">认购状态</option>
+                                        <option value="subscribed">已认购</option>
+                                        <option value="not_subscribed">未认购</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-outline-primary w-100" onclick="filterCustomers()">
+                                        <i class="fas fa-search"></i> 搜索
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 客户列表 -->
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>客户姓名</th>
+                                            <th>手机号</th>
+                                            <th>身份证号</th>
+                                            <th>登录状态</th>
+                                            <th>收藏车位</th>
+                                            <th>认购状态</th>
+                                            <th>注册时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customersTableBody">
+                                        <!-- 客户数据将通过JavaScript动态生成 -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- 分页 -->
+                            <nav>
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item"><a class="page-link" href="#">上一页</a></li>
+                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">下一页</a></li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+
+                    <!-- 车位管理页面 -->
+                    <div id="parkingPage" class="page-content d-none">
+                        <div class="main-content">
+                            <div class="page-header">
+                                <h2><i class="fas fa-car me-2"></i>车位管理</h2>
+                                <p class="text-muted">管理289个地下车位状态</p>
+                            </div>
+
+                            <!-- 楼层选择 -->
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-outline-primary active" onclick="showFloor('B1')">
+                                            负一层 (84个可售)
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary" onclick="showFloor('B2')">
+                                            负二层 (98个可售)
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary" onclick="showFloor('B3')">
+                                            负三层 (20个可售)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 图例 -->
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <div class="d-flex align-items-center">
+                                        <span class="me-3">
+                                            <span class="parking-spot spot-available">可售</span>
+                                            <small class="ms-1">可售</small>
+                                        </span>
+                                        <span class="me-3">
+                                            <span class="parking-spot spot-reserved">认购</span>
+                                            <small class="ms-1">认购中</small>
+                                        </span>
+                                        <span class="me-3">
+                                            <span class="parking-spot spot-sold">已售</span>
+                                            <small class="ms-1">已售</small>
+                                        </span>
+                                        <span class="me-3">
+                                            <span class="parking-spot spot-unavailable">不售</span>
+                                            <small class="ms-1">不可售</small>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 车位图 -->
+                            <div id="parkingMap" class="border rounded p-3 bg-light">
+                                <!-- 车位将通过JavaScript动态生成 -->
+                            </div>
+
+                            <!-- 车位统计 -->
+                            <div class="row mt-4">
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h4 class="text-success">202</h4>
+                                            <p class="mb-0">可售车位</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h4 class="text-reserved">15</h4>
+                                            <p class="mb-0">认购中</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h4 class="text-danger">45</h4>
+                                            <p class="mb-0">已售出</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h4 class="text-muted">87</h4>
+                                            <p class="mb-0">不可售</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 认购管理页面 -->
+                    <div id="subscriptionsPage" class="page-content d-none">
+                        <div class="main-content">
+                            <div class="page-header">
+                                <h2><i class="fas fa-clipboard-list me-2"></i>认购管理</h2>
+                                <p class="text-muted">管理客户认购记录和状态变更</p>
+                            </div>
+
+                            <!-- 认购统计 -->
+                            <div class="row mb-4">
+                                <div class="col-md-3">
+                                    <div class="stat-card success">
+                                        <h4>45</h4>
+                                        <p class="mb-0">成功认购</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card warning">
+                                        <h4>15</h4>
+                                        <p class="mb-0">认购中</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card danger">
+                                        <h4>8</h4>
+                                        <p class="mb-0">已取消</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <h4>68</h4>
+                                        <p class="mb-0">总认购数</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 认购记录表 -->
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>认购编号</th>
+                                            <th>客户姓名</th>
+                                            <th>车位编号</th>
+                                            <th>认购时间</th>
+                                            <th>状态</th>
+                                            <th>倒计时</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="subscriptionsTableBody">
+                                        <!-- 认购数据将通过JavaScript动态生成 -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- 认购时间线 -->
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5>认购时间线</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="subscriptionTimeline">
+                                                <!-- 时间线将通过JavaScript动态生成 -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 系统设置页面 -->
+                    <div id="settingsPage" class="page-content d-none">
+                        <div class="main-content">
+                            <div class="page-header">
+                                <h2><i class="fas fa-cog me-2"></i>系统设置</h2>
+                                <p class="text-muted">配置系统参数和开盘设置</p>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5>开盘设置</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="mb-3">
+                                                <label class="form-label">开盘时间</label>
+                                                <input type="datetime-local" class="form-control" value="2024-12-20T10:00">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">开盘持续时间（分钟）</label>
+                                                <input type="number" class="form-control" value="30">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">认购确认时间（秒）</label>
+                                                <input type="number" class="form-control" value="15">
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="testMode">
+                                                    <label class="form-check-label" for="testMode">
+                                                        测试模式
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-primary">保存设置</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5>系统状态</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="mb-3">
+                                                <label class="form-label">当前状态</label>
+                                                <div>
+                                                    <span class="badge bg-warning">准备中</span>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">在线用户数</label>
+                                                <div class="h4">89</div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">系统负载</label>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-success" style="width: 35%">35%</div>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-success me-2">开始开盘</button>
+                                            <button class="btn btn-danger">结束开盘</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加客户模态框 -->
+    <div class="modal fade" id="addCustomerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">添加客户</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">客户姓名</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">手机号</label>
+                            <input type="tel" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">身份证号</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 车位详情模态框 -->
+    <div class="modal fade" id="parkingDetailModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">车位详情</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="parkingDetailContent">
+                        <!-- 车位详情内容 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量导入客户模态框 -->
+    <div class="modal fade" id="batchImportModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">批量导入客户</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- 导入步骤指示器 -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <div class="step-item active" id="step1">
+                                    <div class="step-number">1</div>
+                                    <div class="step-text">选择文件</div>
+                                </div>
+                                <div class="step-item" id="step2">
+                                    <div class="step-number">2</div>
+                                    <div class="step-text">导入进度</div>
+                                </div>
+                                <div class="step-item" id="step3">
+                                    <div class="step-number">3</div>
+                                    <div class="step-text">导入结果</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 步骤1: 文件选择 -->
+                    <div id="importStep1" class="import-step">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>导入说明</h6>
+                                <ul class="text-muted small">
+                                    <li>支持Excel (.xlsx) 和 CSV (.csv) 格式</li>
+                                    <li>文件大小不超过 10MB</li>
+                                    <li>请按照模板格式填写客户信息</li>
+                                    <li>重复手机号将被跳过</li>
+                                </ul>
+                                <div class="mb-3">
+                                    <a href="#" class="btn btn-outline-primary btn-sm" id="downloadTemplate">
+                                        <i class="fas fa-download me-1"></i>下载导入模板
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>选择文件</h6>
+                                <div class="upload-area border-2 border-dashed rounded p-4 text-center" id="uploadArea">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                    <p class="mb-2">拖拽文件到此处或点击选择文件</p>
+                                    <input type="file" class="form-control d-none" id="fileInput" accept=".xlsx,.csv">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('fileInput').click()">
+                                        选择文件
+                                    </button>
+                                </div>
+                                <div id="fileInfo" class="mt-3 d-none">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-file me-2"></i>
+                                        <span id="fileName"></span>
+                                        <span class="text-muted">(<span id="fileSize"></span>)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 步骤2: 导入进度 -->
+                    <div id="importStep2" class="import-step d-none">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary mb-3" role="status">
+                                <span class="visually-hidden">导入中...</span>
+                            </div>
+                            <h6>正在导入客户数据...</h6>
+                            <p class="text-muted">请稍候，正在处理您的文件</p>
+                            <div class="progress mb-3">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%" id="importProgress">
+                                </div>
+                            </div>
+                            <div id="importStatus" class="text-muted small">
+                                准备导入...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 步骤3: 导入结果 -->
+                    <div id="importStep3" class="import-step d-none">
+                        <div class="text-center mb-4">
+                            <div id="importResultIcon">
+                                <!-- 成功或失败图标将在这里显示 -->
+                            </div>
+                            <h6 id="importResultTitle"></h6>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h4 class="text-success" id="successCount">0</h4>
+                                        <p class="mb-0">成功导入</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h4 class="text-warning" id="skipCount">0</h4>
+                                        <p class="mb-0">跳过重复</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h4 class="text-danger" id="errorCount">0</h4>
+                                        <p class="mb-0">导入失败</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="errorDetails" class="mt-3 d-none">
+                            <h6>错误详情</h6>
+                            <div class="alert alert-danger">
+                                <ul id="errorList" class="mb-0">
+                                    <!-- 错误列表将在这里显示 -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="cancelBtn">取消</button>
+                    <button type="button" class="btn btn-primary d-none" id="startImportBtn">开始导入</button>
+                    <button type="button" class="btn btn-success d-none" id="finishBtn" data-bs-dismiss="modal">完成</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
